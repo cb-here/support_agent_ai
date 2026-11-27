@@ -10,3 +10,10 @@ class ProductCategory(StrEnum):
 class ProductStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
+
+class OrderStatus(StrEnum):
+    PLACED = "placed"
+    SHIPPED = "shipped"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+    RETURNED = "returned"
