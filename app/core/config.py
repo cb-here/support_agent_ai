@@ -1,5 +1,6 @@
 from pydantic_settings import SettingsConfigDict, BaseSettings
 from pydantic import SecretStr
+from typing import Literal
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -11,6 +12,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr
     chat_model_name: str
     database_url: SecretStr
+    app_env: Literal["dev", "prod"]
 
     @property
     def sqlalchemy_database_url(self) -> str:
