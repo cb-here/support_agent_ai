@@ -8,23 +8,29 @@ from app.core.config import settings
 from psycopg.rows import dict_row
 from app.agents.support.graph import build_graph
 from psycopg_pool import AsyncConnectionPool
+from app.db.session import get_engine, get_session_factory
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    async with AsyncConnectionPool(
-        conninfo=settings.database_url.get_secret_value(),
-        max_size=10,
-        open=False,
-        kwargs={
-            "autocommit": True, 
-            "prepare_threshold": 0,
-            "row_factory": dict_row
-        }
-    ) as pool:
-        checkpointer = AsyncPostgresSaver(pool)
-        await checkpointer.setup()
-        app.state.chatbot = build_graph(checkpointer=checkpointer)
-        yield
+    engine = get_engine()
+    try:
+        async with AsyncConnectionPool(
+            conninfo=settings.database_url.get_secret_value(),
+            max_size=10,
+            open=False,
+            kwargs={
+                "autocommit": True, 
+                "prepare_threshold": 0,
+                "row_factory": dict_row
+            }
+        ) as pool:
+            checkpointer = AsyncPostgresSaver(pool)
+            await checkpointer.setup()
+            app.state.chatbot = build_graph(checkpointer=checkpointer)
+            app.state.session_factory = get_session_factory(engine)
+            yield
+    finally:
+        await engine.dispose()
 
 
 

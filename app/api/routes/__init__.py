@@ -1,1 +1,3 @@
 from .health import router as health_router
+from .thread import router as thread_router
+from .chat import router as chat_router

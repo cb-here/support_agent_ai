@@ -1,0 +1,20 @@
+from fastapi import APIRouter, Depends
+from app.dependencies.chat import get_chatbot
+from app.dependencies.session import get_session
+from app.services import chat_service
+from app.schemas.chat import ChatRequest, ChatResponse
+
+router = APIRouter(tags=["Chat"])
+
+@router.post("", response_model=ChatResponse)
+async def chat(
+    request: ChatRequest,
+    session = Depends(get_session),
+    chatbot = Depends(get_chatbot)
+):
+    return await chat_service.send_message(
+        session=session,
+        chatbot=chatbot,
+        message=request.message,
+        thread_id=request.thread_id
+    )
