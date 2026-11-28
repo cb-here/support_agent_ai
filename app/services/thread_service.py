@@ -8,7 +8,7 @@ async def get_thread(session: AsyncSession, thread_id: UUID) -> Thread:
     thread = await thread_repository.get_thread(session, thread_id)
 
     if thread is None:
-        raise ThreadNotFound
+        raise ThreadNotFound()
 
     return thread
 
@@ -24,7 +24,7 @@ async def update_thread(session: AsyncSession, thread_id: UUID, updates: dict) -
     thread = await thread_repository.update_thread(session, thread_id, updates)
 
     if thread is None:
-        raise ThreadNotFound
+        raise ThreadNotFound()
 
     return thread
 
