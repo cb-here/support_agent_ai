@@ -4,13 +4,14 @@ from app.repositories import thread_repository
 from app.utils.chat import make_title, generate_runnable_config
 from app.core.exceptions import ThreadNotFound
 from langchain_core.messages import HumanMessage
+from app.agents.support.context import AgentContext
 
 async def send_message(
         session: AsyncSession,
         chatbot,
         message: str,
         thread_id: UUID | None,
-
+        session_factory,
 ) -> dict:
     if thread_id is None:
         thread = await thread_repository.create_thread(session, title=make_title(message))
@@ -24,7 +25,8 @@ async def send_message(
 
     response = await chatbot.ainvoke(
         {"messages":  [HumanMessage(content=message)]},
-        config=generate_runnable_config(thread.id)
+        config=generate_runnable_config(thread.id),
+        context=AgentContext(session_factory=session_factory)
     )
 
     reply = response["messages"][-1]
