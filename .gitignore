@@ -11,3 +11,4 @@ wheels/
 .env
 playground/
 .pytest_cache/
+docs/
