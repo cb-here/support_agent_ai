@@ -69,3 +69,19 @@ async def create_refund(
     await session.commit()
 
     return refund
+
+async def list_refunds(session: AsyncSession, limit: int, offset: int, search: str | None = None, status: RefundStatus | None = None) -> list[Refund]:
+    stmt = select(Refund)
+
+    if search:
+        stmt = stmt.where(Refund.reason.icontains(search, autoescape=True))
+
+    if status is not None:
+        stmt = stmt.where(Refund.status == status)
+
+    stmt = stmt.order_by(
+        Refund.created_at.asc()
+    ).limit(limit).offset(offset)
+
+    result = await session.execute(stmt)
+    return list(result.scalars().all())

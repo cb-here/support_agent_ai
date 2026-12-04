@@ -6,3 +6,10 @@ class ThreadNotFound(AppError):
     status_code = 404
     detail = "Thread not found"
 
+class RefundNotFound(AppError):
+    status_code = 404
+    detail = "Refund not found"
+
+class RefundAlreadyDecided(AppError):
+    status_code = 409
+    detail = "Refund has already been decided"
