@@ -28,7 +28,7 @@ async def get_order(order_id: int, runtime: ToolRuntime[AgentContext]) -> dict:
             "shipped_at": order.shipped_at.isoformat() if order.shipped_at else None,
             "delivered_at": order.delivered_at.isoformat() if order.delivered_at else None,
             "items": [
-                {"name": i.name, "quantity": i.quantity, "unit_price_paise": i.unit_price_paise}
+                {"order_item_id": i.id, "name": i.name, "quantity": i.quantity, "unit_price_paise": i.unit_price_paise}
                 for i in items 
             ],
             "total_paise": sum(i.quantity * i.unit_price_paise for i in items)

@@ -9,6 +9,7 @@ from psycopg.rows import dict_row
 from app.agents.support.graph import build_graph
 from psycopg_pool import AsyncConnectionPool
 from app.db.session import get_engine, get_session_factory
+from app.agents.refund.graph import build_refund_graph
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI):
             checkpointer = AsyncPostgresSaver(pool)
             await checkpointer.setup()
             app.state.chatbot = build_graph(checkpointer=checkpointer)
+            app.state.refund_graph = build_refund_graph(checkpointer=checkpointer)
             app.state.session_factory = get_session_factory(engine)
             yield
     finally:

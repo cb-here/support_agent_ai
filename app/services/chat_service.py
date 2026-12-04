@@ -9,6 +9,7 @@ from app.agents.support.context import AgentContext
 async def send_message(
         session: AsyncSession,
         chatbot,
+        refund_graph,
         message: str,
         thread_id: UUID | None,
         session_factory,
@@ -26,7 +27,7 @@ async def send_message(
     response = await chatbot.ainvoke(
         {"messages":  [HumanMessage(content=message)]},
         config=generate_runnable_config(thread.id),
-        context=AgentContext(session_factory=session_factory)
+        context=AgentContext(session_factory=session_factory, refund_graph=refund_graph)
     )
 
     reply = response["messages"][-1]
