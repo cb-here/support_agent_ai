@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Query, Depends
-from app.dependencies.session import get_session
-from app.schemas.refund import RefundResponse
+from app.dependencies.session import get_session, get_session_factory
+from app.dependencies.chat import get_refund_graph
+from app.schemas.refund import RefundResponse, RefundDecisionRequest
 from app.services import refund_service
 from app.db.enums import RefundStatus
 
@@ -15,3 +16,19 @@ async def list_refunds(
     session = Depends(get_session)
 ):
     return await refund_service.list_refunds(session, limit, offset, search, status)
+
+@router.post("/{id}/decision", response_model=RefundResponse)
+async def decide_refund(
+    id: int,
+    decision: RefundDecisionRequest,
+    session = Depends(get_session),
+    session_factory = Depends(get_session_factory),
+    refund_graph = Depends(get_refund_graph)
+):
+    return await refund_service.decide_refund(
+        session,
+        refund_graph,
+        session_factory,
+        refund_id = id,
+        decision=decision
+    )

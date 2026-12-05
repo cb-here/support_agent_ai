@@ -85,3 +85,14 @@ async def list_refunds(session: AsyncSession, limit: int, offset: int, search: s
 
     result = await session.execute(stmt)
     return list(result.scalars().all())
+
+async def get_refund(
+        session: AsyncSession,
+        refund_id: int
+) -> Refund | None:
+
+    stmt = select(Refund).where(Refund.id == refund_id)
+
+    result = await session.execute(stmt)
+
+    return result.scalar_one_or_none()
