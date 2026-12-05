@@ -27,7 +27,7 @@ async def send_message(
     response = await chatbot.ainvoke(
         {"messages":  [HumanMessage(content=message)]},
         config=generate_runnable_config(thread.id),
-        context=AgentContext(session_factory=session_factory, refund_graph=refund_graph)
+        context=AgentContext(session_factory=session_factory, refund_graph=refund_graph, thread_id=thread.id)
     )
 
     reply = response["messages"][-1]
