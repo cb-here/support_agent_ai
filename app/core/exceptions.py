@@ -13,3 +13,7 @@ class RefundNotFound(AppError):
 class RefundAlreadyDecided(AppError):
     status_code = 409
     detail = "Refund has already been decided"
+
+class ThreadNotWaiting(AppError):
+    status_code = 409
+    detail = "Thread is not waiting for a human"

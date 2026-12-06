@@ -1,6 +1,6 @@
 from app.db.base import Base
 from uuid import UUID, uuid4
-from sqlalchemy import String, DateTime, func
+from sqlalchemy import String, DateTime, func, CheckConstraint
 from sqlalchemy.orm import mapped_column, Mapped
 from datetime import datetime
 from app.db.types import str_enum
@@ -8,6 +8,12 @@ from app.db.enums import ThreadStatus
 
 class Thread(Base):
     __tablename__ = "threads"
+    __table_args__ = (
+        CheckConstraint(
+            "status != 'human' OR assigned_agent IS NOT NULL",
+            name="ck_threads_status_human_has_assigned_agent"
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     title: Mapped[str] = mapped_column(String(200))
@@ -17,3 +23,5 @@ class Thread(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    handoff_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    assigned_agent: Mapped[str | None] = mapped_column(String(100))

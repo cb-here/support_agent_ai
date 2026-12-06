@@ -5,6 +5,9 @@ from app.utils.chat import make_title, generate_runnable_config
 from app.core.exceptions import ThreadNotFound
 from langchain_core.messages import HumanMessage
 from app.agents.support.context import AgentContext
+from app.db.enums import ThreadStatus
+
+WAITING_REPLY = """Thanks! Our support team has your message and will reply soon 🙏"""
 
 async def send_message(
         session: AsyncSession,
@@ -24,15 +27,36 @@ async def send_message(
 
         await thread_repository.touch_thread(session, thread)
 
+    config = generate_runnable_config(thread.id)
+
+    if thread.status != ThreadStatus.BOT:
+        await chatbot.aupdate_state(
+            config,
+            {
+                "messages": [HumanMessage(content=message)]
+            }
+        )
+
+        reply = WAITING_REPLY if thread.status == ThreadStatus.WAITING_FOR_HUMAN else None
+
+        return {
+            "reply": reply,
+            "thread_id": thread.id,
+            "status": thread.status
+        }
+
     response = await chatbot.ainvoke(
         {"messages":  [HumanMessage(content=message)]},
-        config=generate_runnable_config(thread.id),
+        config=config,
         context=AgentContext(session_factory=session_factory, refund_graph=refund_graph, thread_id=thread.id)
     )
 
     reply = response["messages"][-1]
 
+    await session.refresh(thread)
+
     return {
         "reply": reply.content,
-        "thread_id": thread.id
+        "thread_id": thread.id,
+        "status": thread.status
     }

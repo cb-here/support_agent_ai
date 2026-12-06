@@ -1,7 +1,8 @@
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Thread
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
+from app.db.enums import ThreadStatus
 
 async def create_thread(session:AsyncSession, title: str) -> Thread:
     thread = Thread(title=title)
@@ -18,16 +19,27 @@ async def get_thread(session: AsyncSession, thread_id: UUID) -> Thread | None:
     return result.scalar_one_or_none()
 
 
-async def list_threads(session: AsyncSession, limit: int, offset: int, search: str | None = None) -> list[Thread]:
+async def list_threads(session: AsyncSession, limit: int, offset: int, search: str | None = None, status: ThreadStatus | None = None) -> list[Thread]:
     stmt = select(Thread)
 
     if search:
         stmt = stmt.where(Thread.title.icontains(search, autoescape=True))
 
-    stmt = stmt.order_by(
-        Thread.updated_at.desc(), 
-        Thread.id
-    ).limit(limit).offset(offset)
+    if status:
+        stmt = stmt.where(Thread.status == status)
+
+    if status == ThreadStatus.WAITING_FOR_HUMAN:
+        stmt = stmt.order_by(
+            Thread.handoff_requested_at.asc(),
+            Thread.id
+        )
+    else:
+        stmt = stmt.order_by(
+            Thread.updated_at.desc(),
+            Thread.id
+        )
+
+    stmt = stmt.limit(limit).offset(offset)
 
     result = await session.execute(stmt)
     return list(result.scalars().all())
@@ -48,3 +60,44 @@ async def update_thread(session: AsyncSession, thread_id: UUID, updates: dict) -
 async def touch_thread(session: AsyncSession, thread: Thread) -> None:
     thread.updated_at = func.now()
     await session.commit()
+
+async def request_handoff(
+        session: AsyncSession,
+        thread_id: UUID
+) -> bool:
+    stmt = (
+        update(Thread)
+        .where(Thread.id == thread_id, Thread.status == ThreadStatus.BOT)
+        .values(
+            status = ThreadStatus.WAITING_FOR_HUMAN,
+            updated_at = func.now(),
+            handoff_requested_at = func.now()
+        )
+    )
+
+    result = await session.execute(stmt)
+
+    await session.commit()
+
+    return result.rowcount == 1
+
+async def claim_thread(
+        session: AsyncSession,
+        thread_id: UUID,
+        agent: str
+) -> bool:
+    stmt = (
+        update(Thread)
+        .where(Thread.id == thread_id, Thread.status == ThreadStatus.WAITING_FOR_HUMAN)
+        .values(
+            status = ThreadStatus.HUMAN,
+            updated_at = func.now(),
+            assigned_agent = agent
+        )
+    )
+
+    result = await session.execute(stmt)
+
+    await session.commit()
+
+    return result.rowcount == 1
