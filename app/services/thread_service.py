@@ -1,9 +1,15 @@
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.core.exceptions import ThreadNotFound, ThreadNotWaiting
+from app.core.exceptions import ThreadNotFound, ThreadNotWaiting, ThreadNotHuman, AgentNotAssigned
 from app.repositories import thread_repository
 from app.db.models import Thread
 from app.db.enums import ThreadStatus
+from langchain_core.messages import AIMessage
+
+HUMAN_AGENT_NAME = "human_agent"
+HANDBACK_MESSAGE = (
+    "The human agent has left the conversation. The AI assistant is handling this conversation again."
+)
 
 async def get_thread(session: AsyncSession, thread_id: UUID) -> Thread:
     thread = await thread_repository.get_thread(session, thread_id)
@@ -48,6 +54,91 @@ async def claim_thread(
 
     if not claimed:
         raise ThreadNotWaiting()
+
+    await session.refresh(thread)
+
+    return thread
+
+async def reply_to_thread(
+        session: AsyncSession,
+        chatbot,
+        thread_id: UUID,
+        agent: str,
+        message: str
+) -> Thread:
+    thread = await thread_repository.get_thread(session, thread_id)
+
+    if thread is None:
+        raise ThreadNotFound()
+
+    if thread.status != ThreadStatus.HUMAN:
+        raise ThreadNotHuman()
+
+    if thread.assigned_agent != agent:
+        raise AgentNotAssigned()
+
+    await chatbot.aupdate_state(
+        {"configurable": {"thread_id": thread.id}},
+        {
+            "messages": [
+                AIMessage(content=message, name=HUMAN_AGENT_NAME)
+            ]
+        }
+    )
+
+    await thread_repository.touch_thread(session, thread)
+    await session.refresh(thread)
+
+    return thread
+
+async def release_thread(
+        session: AsyncSession,
+        chatbot,
+        thread_id: UUID,
+        agent: str,
+        message: str | None
+) -> Thread:
+    thread = await thread_repository.get_thread(
+        session,
+        thread_id
+    )
+
+    if thread is None:
+        raise ThreadNotFound()
+
+    if thread.status != ThreadStatus.HUMAN:
+        raise ThreadNotHuman()
+
+    if thread.assigned_agent != agent:
+        raise AgentNotAssigned()
+
+    messages = []
+
+    if message:
+        messages.append(
+            AIMessage(
+                content=message,
+                name=HUMAN_AGENT_NAME
+            )
+        )
+
+    messages.append(
+        AIMessage(content=HANDBACK_MESSAGE, name=HUMAN_AGENT_NAME),
+    )
+
+    await chatbot.aupdate_state(
+        {"configurable": {"thread_id": thread.id}},
+        {"messages": messages}
+    )
+
+    released = await thread_repository.release_thread(
+        session,
+        thread_id,
+        agent
+    )
+
+    if not released:
+        raise ThreadNotHuman()
 
     await session.refresh(thread)
 

@@ -1,9 +1,10 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from app.dependencies.session import get_session
-from app.schemas.thread import ThreadResponse, ThreadUpdate, ClaimRequest
+from app.schemas.thread import ThreadResponse, ThreadUpdate, ClaimRequest, AgentReplyRequest, ReleaseRequest
 from app.services import thread_service
 from app.db.enums import ThreadStatus
+from app.dependencies.chat import get_chatbot
 
 router = APIRouter(tags=["Thread"])
 
@@ -42,4 +43,34 @@ async def claim_thread(
         session,
         thread_id,
         agent = request.agent
+    )
+
+@router.post("/{thread_id}/reply", response_model=ThreadResponse)
+async def reply_to_thread(
+    thread_id: UUID,
+    request: AgentReplyRequest,
+    session = Depends(get_session),
+    chatbot = Depends(get_chatbot)
+):
+    return await thread_service.reply_to_thread(
+        session,
+        chatbot,
+        thread_id,
+        agent = request.agent,
+        message=request.message
+    )
+
+@router.post("/{thread_id}/release", response_model=ThreadResponse)
+async def release_thread(
+    thread_id: UUID,
+    request: ReleaseRequest,
+    session = Depends(get_session),
+    chatbot = Depends(get_chatbot)
+):
+    return await thread_service.release_thread(
+        session,
+        chatbot,
+        thread_id,
+        agent=request.agent,
+        message = request.message
     )

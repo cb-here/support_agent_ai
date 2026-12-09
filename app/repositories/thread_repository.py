@@ -101,3 +101,26 @@ async def claim_thread(
     await session.commit()
 
     return result.rowcount == 1
+
+async def release_thread(
+        session: AsyncSession,
+        thread_id: UUID,
+        agent: str
+) -> bool:
+    stmt = (
+        update(Thread)
+        .where(Thread.id == thread_id, Thread.status == ThreadStatus.HUMAN, Thread.assigned_agent == agent)
+        .values(
+            status = ThreadStatus.BOT,
+            assigned_agent = None,
+            handoff_requested_at = None,
+            updated_at = func.now()
+        )
+    )
+
+    result = await session.execute(stmt)
+
+    await session.commit()
+
+    return result.rowcount == 1
+    

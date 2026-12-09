@@ -17,3 +17,11 @@ class RefundAlreadyDecided(AppError):
 class ThreadNotWaiting(AppError):
     status_code = 409
     detail = "Thread is not waiting for a human"
+
+class ThreadNotHuman(AppError):
+    status_code = 409
+    detail = "Thread is not being handled by a human"
+
+class AgentNotAssigned(AppError):
+    status_code = 403
+    detail = "Thread is assigned to another agent"
