@@ -4,7 +4,8 @@ from app.core.exceptions import ThreadNotFound, ThreadNotWaiting, ThreadNotHuman
 from app.repositories import thread_repository
 from app.db.models import Thread
 from app.db.enums import ThreadStatus
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
+from app.schemas.thread import ThreadMessagesResponse, ThreadMessage
 
 HUMAN_AGENT_NAME = "human_agent"
 HANDBACK_MESSAGE = (
@@ -143,3 +144,50 @@ async def release_thread(
     await session.refresh(thread)
 
     return thread
+
+async def get_thread_messages(
+    session: AsyncSession,
+    chatbot,
+    thread_id: UUID
+) -> ThreadMessagesResponse:
+    thread = await thread_repository.get_thread(session, thread_id)
+
+    if thread is None:
+        raise ThreadNotFound()
+
+    state = await chatbot.aget_state(
+        {"configurable": {"thread_id": str(thread.id)}}
+    )
+
+    graph_messages = state.values.get("messages", [])
+
+    messages = []
+
+    for msg in graph_messages:
+        if not msg.text.strip():
+            continue
+
+        if isinstance(msg, HumanMessage):
+            role = "customer"
+
+        elif isinstance(msg, AIMessage):
+            role = (
+                "human_agent"
+                if msg.name == HUMAN_AGENT_NAME
+                else "bot"
+            )
+
+        else:
+            continue
+
+        messages.append(
+            ThreadMessage(
+                role=role,
+                content=msg.text
+            )
+        )
+
+    return ThreadMessagesResponse(
+        thread_id=thread.id,
+        messages=messages
+    )

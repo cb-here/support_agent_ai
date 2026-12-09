@@ -2,6 +2,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 from uuid import UUID
 from app.db.enums import ThreadStatus
+from typing import Literal
 
 class ThreadResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -29,3 +30,11 @@ class AgentReplyRequest(BaseModel):
 class ReleaseRequest(BaseModel):
     agent: str = Field(min_length=1, max_length=100)
     message: str | None = Field(None, min_length=1, max_length=5000)
+
+class ThreadMessage(BaseModel):
+    role: Literal["customer", "bot", "human_agent"]
+    content: str
+
+class ThreadMessagesResponse(BaseModel):
+    thread_id: UUID
+    messages: list[ThreadMessage]
