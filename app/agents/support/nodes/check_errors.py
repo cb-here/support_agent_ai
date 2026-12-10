@@ -21,6 +21,19 @@ HANDOFF_FAILED_TEXT = (
     "Please try again later."
 )
 
+# One-time instruction for the handoff reply. Sent to the LLM only, never saved in state.
+HANDOFF_INSTRUCTION = (
+    "Our tools are failing, so this conversation has been forwarded to a human support agent. "
+    "Tell the customer this briefly, in the same language and script they use. "
+    "Do not share technical details and do not promise a response time."
+)
+
+# What the LLM sees in a ToolMessage when a tool raises an exception (used by ToolNode).
+TOOL_ERROR_MESSAGE = (
+    "A temporary system error occurred while running this tool. "
+    "Apologise briefly and do not share technical details."
+)
+
 def count_trailing_tool_errors(messages) -> int: 
     count = 0
 
@@ -87,7 +100,7 @@ async def handoff_node(
     
         recent = state["messages"][last_human:]
 
-    messages = [SystemMessage(SYSTEM_PROMPT), *recent, SystemMessage("Our tools are failing. Tell the customer, in their language, that you've connected them to a human agent. Don't promise a time.")]
+    messages = [SystemMessage(SYSTEM_PROMPT), *recent, SystemMessage(HANDOFF_INSTRUCTION)]
 
     try:
         response = await llm.ainvoke(messages)

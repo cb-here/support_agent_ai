@@ -5,14 +5,14 @@ from .nodes import chat_node, handoff_node
 from .context import AgentContext
 from .tools import TOOLS
 from langgraph.prebuilt import ToolNode, tools_condition
-from app.agents.support.nodes.check_errors import route_after_tools
+from app.agents.support.nodes.check_errors import route_after_tools, TOOL_ERROR_MESSAGE
 
 def build_graph(checkpointer: BaseCheckpointSaver):
     graph = StateGraph(ChatState, context_schema=AgentContext)
 
     graph.add_node("chat_node", chat_node)
     graph.add_node("handoff_node", handoff_node)
-    graph.add_node("tools", ToolNode(TOOLS, handle_tool_errors="A temporary system error occured. Plese try again after sometime."))
+    graph.add_node("tools", ToolNode(TOOLS, handle_tool_errors=TOOL_ERROR_MESSAGE))
 
     graph.add_edge(START, "chat_node")
     graph.add_conditional_edges("chat_node", tools_condition)
