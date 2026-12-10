@@ -10,7 +10,7 @@ async def get_order(order_id: int, runtime: ToolRuntime[AgentContext]) -> dict:
     or price of a specific order, e.g. "where is my order 4?".
     Money values are in paise (100 paise = ₹1).
     """
-
+    
     async with runtime.context.session_factory() as session:
         order = await order_repository.get_order(session, order_id)
 
