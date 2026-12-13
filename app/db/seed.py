@@ -8,11 +8,15 @@ from datetime import datetime, timedelta, timezone
 from app.core.policy import RETURN_WINDOW_DAYS
 from app.db.enums import OrderStatus
 from app.db.models import Order, OrderItem
+from app.core.security import hash_password
 
 
 def guard() -> None:
     if settings.app_env != "dev":
         raise SystemExit(f"Refusing to seed: APP_ENV={settings.app_env!r}, must be 'dev'.")
+
+    if settings.dev_password == None:
+        raise SystemExit(f"Refusing to seed because dev password not set in .env");
 
 def rupees(amount: int) -> int:
     if not isinstance(amount, int):
@@ -52,10 +56,12 @@ def make_order(session, customer, status, items, *, placed, shipped=None, delive
 
 
 def seed_customers(session: Session) -> list[Customer]:
+    dev_password = settings.dev_password.get_secret_value()
+
     customers = [
-        Customer(name="Priya Vishwakarma", email="cbhere42+90@gmail.com", phone="9044513593"),
-        Customer(name="Pushpa Vishwakarma", email="cbhere42+91@gmail.com", phone="9044513593"),
-        Customer(name="Chandrabhushan Vishwakarma", email="cbhere42+92@gmail.com", phone=None)
+        Customer(name="Priya Vishwakarma", email="cbhere42+90@gmail.com", phone="9044513593", password_hash=hash_password(dev_password)),
+        Customer(name="Pushpa Vishwakarma", email="cbhere42+91@gmail.com", phone="9044513593", password_hash=hash_password(dev_password)),
+        Customer(name="Chandrabhushan Vishwakarma", email="cbhere42+92@gmail.com", phone=None, password_hash=hash_password(dev_password))
     ]
 
     session.add_all(customers)

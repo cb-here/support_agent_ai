@@ -25,3 +25,7 @@ class ThreadNotHuman(AppError):
 class AgentNotAssigned(AppError):
     status_code = 403
     detail = "Thread is assigned to another agent"
+
+class InvalidEmailOrPassword(AppError):
+    status_code = 401
+    detail = "Invalid email or password"

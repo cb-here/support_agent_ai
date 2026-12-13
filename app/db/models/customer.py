@@ -13,3 +13,6 @@ class Customer(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    password_hash: Mapped[str] = mapped_column(
+        String(255)
+    )

@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     chat_model_name: str
     database_url: SecretStr
     app_env: Literal["dev", "prod"]
+    dev_password: SecretStr | None = None
 
     @property
     def sqlalchemy_database_url(self) -> str:
