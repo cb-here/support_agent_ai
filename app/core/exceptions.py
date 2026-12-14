@@ -29,3 +29,7 @@ class AgentNotAssigned(AppError):
 class InvalidEmailOrPassword(AppError):
     status_code = 401
     detail = "Invalid email or password"
+
+class InvalidToken(AppError):
+    status_code = 401
+    detail = "Invalid token"

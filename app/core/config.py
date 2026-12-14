@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     database_url: SecretStr
     app_env: Literal["dev", "prod"]
     dev_password: SecretStr | None = None
+    jwt_secret_key: SecretStr
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 1440
+
 
     @property
     def sqlalchemy_database_url(self) -> str:
