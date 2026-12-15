@@ -4,8 +4,8 @@ from app.db.models import Thread
 from sqlalchemy import select, func, update
 from app.db.enums import ThreadStatus
 
-async def create_thread(session:AsyncSession, title: str) -> Thread:
-    thread = Thread(title=title)
+async def create_thread(session:AsyncSession, title: str, customer_id: int) -> Thread:
+    thread = Thread(title=title, customer_id = customer_id)
     session.add(thread)
     await session.commit()
 

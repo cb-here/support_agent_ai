@@ -16,13 +16,14 @@ async def send_message(
         message: str,
         thread_id: UUID | None,
         session_factory,
+        customer_id: int
 ) -> dict:
     if thread_id is None:
-        thread = await thread_repository.create_thread(session, title=make_title(message))
+        thread = await thread_repository.create_thread(session, title=make_title(message), customer_id = customer_id)
     else:
         thread = await thread_repository.get_thread(session, thread_id)
 
-        if thread is None:
+        if thread is None or thread.customer_id != customer_id:
             raise ThreadNotFound()
 
         await thread_repository.touch_thread(session, thread)
@@ -56,7 +57,7 @@ async def send_message(
     await session.refresh(thread)
 
     return {
-        "reply": reply.content,
+        "reply": reply.text,
         "thread_id": thread.id,
         "status": thread.status
     }

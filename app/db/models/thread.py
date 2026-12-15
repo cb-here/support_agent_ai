@@ -1,6 +1,6 @@
 from app.db.base import Base
 from uuid import UUID, uuid4
-from sqlalchemy import String, DateTime, func, CheckConstraint
+from sqlalchemy import String, DateTime, func, CheckConstraint, ForeignKey
 from sqlalchemy.orm import mapped_column, Mapped
 from datetime import datetime
 from app.db.types import str_enum
@@ -25,3 +25,7 @@ class Thread(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     handoff_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     assigned_agent: Mapped[str | None] = mapped_column(String(100))
+    customer_id: Mapped[int] = mapped_column(
+        ForeignKey("customers.id", ondelete="RESTRICT"),
+        index=True
+    )
