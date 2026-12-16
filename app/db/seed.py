@@ -25,7 +25,7 @@ def rupees(amount: int) -> int:
 
 def wipe(session: Session) -> None:
     session.execute(text(
-        "TRUNCATE order_items, orders, products, customers, refunds threads RESTART IDENTITY"
+        "TRUNCATE order_items, orders, products, customers, refunds, threads RESTART IDENTITY"
     ))
 
 def days_ago(n: float) -> datetime:
