@@ -12,7 +12,7 @@ async def get_order(order_id: int, runtime: ToolRuntime[AgentContext]) -> dict:
     """
     
     async with runtime.context.session_factory() as session:
-        order = await order_repository.get_order(session, order_id)
+        order = await order_repository.get_order(session, order_id, customer_id = runtime.context.customer_id)
 
         if order is None:
             return {

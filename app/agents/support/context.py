@@ -8,3 +8,4 @@ class AgentContext:
     session_factory: async_sessionmaker[AsyncSession]
     refund_graph: CompiledStateGraph
     thread_id: UUID
+    customer_id: int

@@ -49,7 +49,7 @@ async def send_message(
     response = await chatbot.ainvoke(
         {"messages":  [HumanMessage(content=message)]},
         config=config,
-        context=AgentContext(session_factory=session_factory, refund_graph=refund_graph, thread_id=thread.id)
+        context=AgentContext(session_factory=session_factory, refund_graph=refund_graph, thread_id=thread.id, customer_id=customer_id)
     )
 
     reply = response["messages"][-1]
