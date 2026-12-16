@@ -148,11 +148,12 @@ async def release_thread(
 async def get_thread_messages(
     session: AsyncSession,
     chatbot,
-    thread_id: UUID
+    thread_id: UUID,
+    customer_id: int
 ) -> ThreadMessagesResponse:
     thread = await thread_repository.get_thread(session, thread_id)
 
-    if thread is None:
+    if thread is None or thread.customer_id != customer_id:
         raise ThreadNotFound()
 
     state = await chatbot.aget_state(
