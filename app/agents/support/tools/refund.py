@@ -41,11 +41,10 @@ Money amounts are represented in paise.
     async with runtime.context.session_factory() as session:
         item = await order_repository.get_order_item_for_refund(
             session=session,
-            order_item_id=order_item_id
+            order_item_id=order_item_id,
+            customer_id=runtime.context.customer_id
         )
-
-        # TODO(M6): ownership check — verify this order item belongs to the current customer will implement later
-
+        
         if item is None:
             return {
                 "error": "order_item_not_found", "order_item_id": order_item_id

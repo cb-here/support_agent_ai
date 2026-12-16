@@ -26,12 +26,13 @@ async def get_order_items(session: AsyncSession, order_id: int):
 
 async def get_order_item_for_refund(
         session: AsyncSession,
-        order_item_id: int
+        order_item_id: int,
+        customer_id: int
 ) -> Row | None:
     stmt = (
         select(OrderItem.id, OrderItem.quantity, OrderItem.unit_price_paise, Order.status, Order.delivered_at)
         .join(Order, Order.id == OrderItem.order_id)
-        .where(OrderItem.id == order_item_id)
+        .where(OrderItem.id == order_item_id, Order.customer_id == customer_id)
     )
 
     result = await session.execute(stmt)
