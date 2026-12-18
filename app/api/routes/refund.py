@@ -4,6 +4,8 @@ from app.dependencies.chat import get_refund_graph
 from app.schemas.refund import RefundResponse, RefundDecisionRequest
 from app.services import refund_service
 from app.db.enums import RefundStatus
+from app.dependencies.auth import get_current_agent
+
 
 router = APIRouter(tags=["Refund"])
 
@@ -13,7 +15,8 @@ async def list_refunds(
     offset: int = Query(0, ge=0),
     search: str | None = Query(None, max_length=200),
     status: RefundStatus | None = None,
-    session = Depends(get_session)
+    session = Depends(get_session),
+    agent = Depends(get_current_agent)
 ):
     return await refund_service.list_refunds(session, limit, offset, search, status)
 
@@ -23,7 +26,8 @@ async def decide_refund(
     decision: RefundDecisionRequest,
     session = Depends(get_session),
     session_factory = Depends(get_session_factory),
-    refund_graph = Depends(get_refund_graph)
+    refund_graph = Depends(get_refund_graph),
+    agent = Depends(get_current_agent)
 ):
     return await refund_service.decide_refund(
         session,

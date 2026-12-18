@@ -1,7 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from app.dependencies.session import get_session
-from app.dependencies.auth import get_current_customer
+from app.dependencies.auth import get_current_customer, get_current_agent
 from app.schemas.thread import ThreadResponse, ThreadUpdate, ClaimRequest, AgentReplyRequest, ReleaseRequest, ThreadMessagesResponse
 from app.services import thread_service
 from app.db.enums import ThreadStatus
@@ -15,14 +15,16 @@ async def list_threads(
     offset: int = Query(0, ge=0),
     search: str | None = Query(None, max_length=200),
     status: ThreadStatus | None = Query(None),
-    session = Depends(get_session)
+    session = Depends(get_session),
+    agent = Depends(get_current_agent)
 ):
     return await thread_service.list_threads(session, limit, offset, search, status)
 
 @router.get("/{thread_id}", response_model=ThreadResponse)
 async def get_thread(
     thread_id: UUID,
-    session = Depends(get_session)
+    session = Depends(get_session),
+    agent = Depends(get_current_agent)
 ):
     return await thread_service.get_thread(session, thread_id)
 
@@ -31,6 +33,7 @@ async def rename_thread(
     thread_id: UUID,
     request: ThreadUpdate,
     session= Depends(get_session),
+    agent = Depends(get_current_agent)
 ):
     return await thread_service.update_thread(session, thread_id, {"title": request.title})
 
@@ -38,7 +41,7 @@ async def rename_thread(
 async def claim_thread(
     thread_id: UUID,
     request: ClaimRequest,
-    session = Depends(get_session)
+    session = Depends(get_session),
 ):
     return await thread_service.claim_thread(
         session,
