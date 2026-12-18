@@ -3,6 +3,7 @@ from app.dependencies.session import get_session
 from app.services import auth_service
 from app.schemas.auth import TokenResponse, LoginRequest
 from app.core.security import create_access_token
+from app.core.security import TokenType
 
 router = APIRouter(tags=["Auth"])
 
@@ -17,6 +18,6 @@ async def login(
         password=request.password
     )
 
-    access_token  = create_access_token(customer_id = customer.id)
+    access_token  = create_access_token(subject_id = customer.id, token_type=TokenType.CUSTOMER)
 
     return TokenResponse(access_token=access_token)  

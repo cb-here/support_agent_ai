@@ -5,6 +5,7 @@ from app.db.models import Customer
 from app.core.exceptions import InvalidToken
 from app.core.security import decode_access_token
 from app.repositories import customer_repository
+from app.core.security import TokenType
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -15,7 +16,7 @@ async def get_current_customer(
     if credentials is None: 
         raise InvalidToken()
 
-    customer_id = decode_access_token(credentials.credentials)
+    customer_id = decode_access_token(credentials.credentials, expected_type=TokenType.CUSTOMER)
 
     customer = await customer_repository.get_customer_by_id(
         session,
