@@ -2,8 +2,7 @@ from fastapi import APIRouter, Depends
 from app.dependencies.session import get_session
 from app.services import auth_service
 from app.schemas.auth import TokenResponse, LoginRequest
-from app.core.security import create_access_token
-from app.core.security import TokenType
+from app.core.security import create_access_token, TokenType
 
 router = APIRouter(tags=["Auth"])
 
