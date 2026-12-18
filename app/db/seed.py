@@ -9,6 +9,7 @@ from app.core.policy import RETURN_WINDOW_DAYS
 from app.db.enums import OrderStatus
 from app.db.models import Order, OrderItem
 from app.core.security import hash_password
+from app.db.models import Agent
 
 
 def guard() -> None:
@@ -25,7 +26,7 @@ def rupees(amount: int) -> int:
 
 def wipe(session: Session) -> None:
     session.execute(text(
-        "TRUNCATE order_items, orders, products, customers, refunds, threads RESTART IDENTITY"
+        "TRUNCATE order_items, orders, products, customers, refunds, threads, agents RESTART IDENTITY"
     ))
 
 def days_ago(n: float) -> datetime:
@@ -68,6 +69,18 @@ def seed_customers(session: Session) -> list[Customer]:
     session.flush()
 
     return customers
+
+def seed_agents(session: Session) -> list[Agent]:
+    dev_password = settings.dev_password.get_secret_value()
+
+    agents = [
+        Agent(name="Rahul Verma", email =  "cbv934@gmail.com", password_hash = hash_password(dev_password)),
+        Agent(name="Suresh Prasad", email = "cbv934+0@gmail.com", password_hash = hash_password(dev_password))
+    ]
+    session.add_all(agents)
+    session.flush()
+
+    return agents
 
 def seed_products(session: Session) -> dict[str, Product]:
     products = [
@@ -125,7 +138,8 @@ def main() -> None:
         customers = seed_customers(session) 
         products = seed_products(session)
         orders = seed_orders(session, customers, products)
-    print(f"Seeded {len(customers)} customers, {len(products)} products, {len(orders)} orders")
+        agents = seed_agents(session)
+    print(f"Seeded {len(customers)} customers, {len(products)} products, {len(orders)} orders, {len(agents)} agents")
 
 
 if __name__ == "__main__":
