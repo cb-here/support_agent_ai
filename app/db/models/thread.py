@@ -1,10 +1,14 @@
 from app.db.base import Base
 from uuid import UUID, uuid4
 from sqlalchemy import String, DateTime, func, CheckConstraint, ForeignKey
-from sqlalchemy.orm import mapped_column, Mapped
+from sqlalchemy.orm import mapped_column, Mapped, relationship
 from datetime import datetime
+from typing import TYPE_CHECKING
 from app.db.types import str_enum
 from app.db.enums import ThreadStatus
+
+if TYPE_CHECKING:
+    from app.db.models.agent import Agent
 
 class Thread(Base):
     __tablename__ = "threads"
@@ -28,6 +32,7 @@ class Thread(Base):
         ForeignKey("agents.id", ondelete="RESTRICT"),
         index=True
     )
+    assigned_agent: Mapped["Agent | None"] = relationship(lazy="selectin")
     customer_id: Mapped[int] = mapped_column(
         ForeignKey("customers.id", ondelete="RESTRICT"),
         index=True

@@ -4,6 +4,12 @@ from uuid import UUID
 from app.db.enums import ThreadStatus
 from typing import Literal
 
+class AgentSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
 class ThreadResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -14,6 +20,7 @@ class ThreadResponse(BaseModel):
     status: ThreadStatus
     handoff_requested_at: datetime | None
     assigned_agent_id: int | None
+    assigned_agent: AgentSummary | None
 
 class ThreadUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
