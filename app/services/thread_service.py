@@ -40,7 +40,7 @@ async def update_thread(session: AsyncSession, thread_id: UUID, updates: dict) -
 async def claim_thread(
         session: AsyncSession,
         thread_id: UUID,
-        agent: str
+        agent_id: int
 ) -> Thread:
     thread = await thread_repository.get_thread(session, thread_id)
 
@@ -50,7 +50,7 @@ async def claim_thread(
     claimed = await thread_repository.claim_thread(
         session,
         thread_id,
-        agent
+        agent_id
     )
 
     if not claimed:
@@ -64,7 +64,7 @@ async def reply_to_thread(
         session: AsyncSession,
         chatbot,
         thread_id: UUID,
-        agent: str,
+        agent_id: int,
         message: str
 ) -> Thread:
     thread = await thread_repository.get_thread(session, thread_id)
@@ -75,7 +75,7 @@ async def reply_to_thread(
     if thread.status != ThreadStatus.HUMAN:
         raise ThreadNotHuman()
 
-    if thread.assigned_agent != agent:
+    if thread.assigned_agent_id != agent_id:
         raise AgentNotAssigned()
 
     await chatbot.aupdate_state(
@@ -96,7 +96,7 @@ async def release_thread(
         session: AsyncSession,
         chatbot,
         thread_id: UUID,
-        agent: str,
+        agent_id: int,
         message: str | None
 ) -> Thread:
     thread = await thread_repository.get_thread(
@@ -110,7 +110,7 @@ async def release_thread(
     if thread.status != ThreadStatus.HUMAN:
         raise ThreadNotHuman()
 
-    if thread.assigned_agent != agent:
+    if thread.assigned_agent_id != agent_id:
         raise AgentNotAssigned()
 
     messages = []
@@ -135,7 +135,7 @@ async def release_thread(
     released = await thread_repository.release_thread(
         session,
         thread_id,
-        agent
+        agent_id
     )
 
     if not released:

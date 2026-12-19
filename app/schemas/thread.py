@@ -13,22 +13,16 @@ class ThreadResponse(BaseModel):
     updated_at: datetime
     status: ThreadStatus
     handoff_requested_at: datetime | None
-    assigned_agent: str | None
+    assigned_agent_id: int | None
 
 class ThreadUpdate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
 
-class ClaimRequest(BaseModel):
-    agent: str = Field(min_length=1, max_length=100)
-
-
 class AgentReplyRequest(BaseModel):
-    agent: str = Field(min_length=1, max_length=100)
     message: str = Field(min_length=1, max_length=5000)
 
 
 class ReleaseRequest(BaseModel):
-    agent: str = Field(min_length=1, max_length=100)
     message: str | None = Field(None, min_length=1, max_length=5000)
 
 class ThreadMessage(BaseModel):

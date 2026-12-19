@@ -84,7 +84,7 @@ async def request_handoff(
 async def claim_thread(
         session: AsyncSession,
         thread_id: UUID,
-        agent: str
+        agent_id: int
 ) -> bool:
     stmt = (
         update(Thread)
@@ -92,7 +92,7 @@ async def claim_thread(
         .values(
             status = ThreadStatus.HUMAN,
             updated_at = func.now(),
-            assigned_agent = agent
+            assigned_agent_id = agent_id
         )
     )
 
@@ -105,14 +105,14 @@ async def claim_thread(
 async def release_thread(
         session: AsyncSession,
         thread_id: UUID,
-        agent: str
+        agent_id: int
 ) -> bool:
     stmt = (
         update(Thread)
-        .where(Thread.id == thread_id, Thread.status == ThreadStatus.HUMAN, Thread.assigned_agent == agent)
+        .where(Thread.id == thread_id, Thread.status == ThreadStatus.HUMAN, Thread.assigned_agent_id == agent_id)
         .values(
             status = ThreadStatus.BOT,
-            assigned_agent = None,
+            assigned_agent_id = None,
             handoff_requested_at = None,
             updated_at = func.now()
         )
