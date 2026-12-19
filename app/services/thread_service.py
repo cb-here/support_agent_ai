@@ -145,17 +145,10 @@ async def release_thread(
 
     return thread
 
-async def get_thread_messages(
-    session: AsyncSession,
+async def _get_thread_messages(
     chatbot,
-    thread_id: UUID,
-    customer_id: int
+    thread: Thread,
 ) -> ThreadMessagesResponse:
-    thread = await thread_repository.get_thread(session, thread_id)
-
-    if thread is None or thread.customer_id != customer_id:
-        raise ThreadNotFound()
-
     state = await chatbot.aget_state(
         {"configurable": {"thread_id": str(thread.id)}}
     )
@@ -192,3 +185,34 @@ async def get_thread_messages(
         thread_id=thread.id,
         messages=messages
     )
+
+async def get_thread_messages_for_customer(
+        session: AsyncSession,
+        chatbot,
+        thread_id: UUID,
+        customer_id: int
+) -> ThreadMessagesResponse:
+    thread = await thread_repository.get_thread(
+        session,
+        thread_id,
+    )
+
+    if thread is None or thread.customer_id != customer_id:
+        raise ThreadNotFound()
+
+    return await _get_thread_messages(chatbot, thread)        
+
+async def get_thread_messages_for_agent(
+        session: AsyncSession,
+        chatbot,
+        thread_id: UUID
+) -> ThreadMessagesResponse:
+    thread = await thread_repository.get_thread(
+        session,
+        thread_id,
+    )
+
+    if thread is None:
+        raise ThreadNotFound()
+
+    return await _get_thread_messages(chatbot, thread)        

@@ -88,9 +88,22 @@ async def get_thread_messages(
     chatbot = Depends(get_chatbot),
     customer = Depends(get_current_customer)
 ):
-    return await thread_service.get_thread_messages(
+    return await thread_service.get_thread_messages_for_customer(
         session,
         chatbot,
         thread_id,
         customer_id = customer.id
+    )
+
+@router.get("/agent/{thread_id}/messages", response_model=ThreadMessagesResponse)
+async def get_thread_messages_for_agent(
+    thread_id: UUID,
+    session = Depends(get_session),
+    chatbot = Depends(get_chatbot),
+    agent = Depends(get_current_agent)
+):
+    return await thread_service.get_thread_messages_for_agent(
+        session,
+        chatbot,
+        thread_id
     )
