@@ -3,7 +3,7 @@ from typing import TypedDict
 
 class RefundDecision(TypedDict):
     approved: bool
-    reviewer: str
+    reviewer_id: int
     note: str | None
 
 class RefundState(TypedDict):

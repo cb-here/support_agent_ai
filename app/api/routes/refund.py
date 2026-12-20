@@ -34,5 +34,6 @@ async def decide_refund(
         refund_graph,
         session_factory,
         refund_id = id,
-        decision=decision
+        decision=decision,
+        reviewer_id = agent.id
     )

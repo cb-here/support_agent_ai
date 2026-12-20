@@ -9,7 +9,7 @@ async def apply_decision(
         session: AsyncSession,
         refund_id: int,
         approved: bool,
-        reviewer: str,
+        reviewer_id: int,
         note: str | None = None
 ) -> bool:
     
@@ -22,7 +22,7 @@ async def apply_decision(
         .values(
             status = RefundStatus.APPROVED if approved else RefundStatus.REJECTED,
             reviewed_at = datetime.now(timezone.utc),
-            reviewed_by = reviewer,
+            reviewed_by_agent_id = reviewer_id,
             review_note = note,
             updated_at = func.now()
         )

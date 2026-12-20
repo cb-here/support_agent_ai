@@ -22,7 +22,8 @@ async def decide_refund(
         refund_graph,
         session_factory,
         refund_id: int,
-        decision: RefundDecisionRequest
+        decision: RefundDecisionRequest,
+        reviewer_id: int
 ) -> Refund:
     refund = await refund_repository.get_refund(session, refund_id)
 
@@ -35,7 +36,7 @@ async def decide_refund(
     result = await refund_graph.ainvoke(
         Command(resume={
             "approved": decision.approved,
-            "reviewer": decision.reviewer,
+            "reviewer_id": reviewer_id,
             "note": decision.note
         }),
         config={

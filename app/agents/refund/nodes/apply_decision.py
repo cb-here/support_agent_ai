@@ -14,7 +14,7 @@ async def apply_decision(
             session,
             refund_id=refund_id,
             approved=state["decision"]["approved"],
-            reviewer=state["decision"]["reviewer"],
+            reviewer_id=state["decision"]["reviewer_id"],
             note=state["decision"]["note"]
         )
 
