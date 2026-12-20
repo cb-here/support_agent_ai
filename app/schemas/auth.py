@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class LoginRequest(BaseModel):
     email: str = Field(min_length=1, max_length=255)
@@ -7,3 +7,10 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+class AgentMeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int 
+    name: str
+    email: str
